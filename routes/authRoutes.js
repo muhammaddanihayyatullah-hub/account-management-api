@@ -1,21 +1,16 @@
 import express from "express";
-import {
-    register,
-    login,
-    logout,
-    updateAccount,
-    deleteAccount
-} from "../controllers/authController.js";
+
+import { register, login, logout } from "../controllers/authController.js";
 
 const router = express.Router();
 
-// Rute Autentikasi
+// Registrasi akun
 router.post("/register", register);
-router.post("/login", login);
-router.post("/logout", logout);
 
-// Rute Manajemen Akun (PUT & DELETE berdasarkan ID)
-router.put("/:id", updateAccount);
-router.delete("/:id", deleteAccount);
+// Login pengguna
+router.post("/login", login);
+
+// Logout pengguna
+router.post("/logout", logout);
 
 export default router;

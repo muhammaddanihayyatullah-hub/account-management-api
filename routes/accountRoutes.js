@@ -6,14 +6,23 @@ import {
   createAccount,
 } from "../controllers/accountController.js";
 
-// Membuat router khusus untuk pengelolaan akun
+import { updateAccount, deleteAccount } from "../controllers/authController.js";
+
 const router = express.Router();
 
-// Mengambil seluruh akun dengan method get
+// Mengambil seluruh akun
 router.get("/", getAccounts);
-// mengambil akun berdasarkan id dengan method get
+
+// Mengambil akun berdasarkan ID
 router.get("/:id", getAccountById);
-// menambahkan akun baru dengan method post
+
+// Membuat akun baru
 router.post("/", createAccount);
+
+// Memperbarui akun berdasarkan ID
+router.put("/:id", updateAccount);
+
+// Menghapus akun berdasarkan ID
+router.delete("/:id", deleteAccount);
 
 export default router;

@@ -1,4 +1,5 @@
 import { accounts } from "../data/accounts.js";
+import bcrypt from "bcrypt";
 
 // Mengambil seluruh akun dengan method get
 export const getAccounts = (req, res) => {
@@ -35,45 +36,56 @@ export const getAccountById = (req, res) => {
 };
 
 // menambahkan akun dengan method post
-export const createAccount = (req, res) => {
-  const { nama, email, password, role } = req.body;
-  // Memastikan seluruh field wajib sudah diisi
-  if (!nama || !email || !password || !role) {
-    return res.status(400).json({
-      status: "error",
-      message: "Semua field wajib diisi",
+// Mengamankan password sebelum disimpan
+// POST: Menambahkan akun baru
+export const createAccount = async (req, res) => {
+
+    // Mengambil informasi akun dari request body
+    const { nama, email, password, role } = req.body;
+
+    // Memastikan seluruh field wajib sudah diisi
+    if (!nama || !email || !password) {
+        return res.status(400).json({
+            status: "error",
+            message: "Nama, email, dan password wajib diisi"
+        });
+    }
+
+    // Memeriksa apakah email sudah digunakan
+    const emailExists = accounts.find(
+        (account) => account.email === email.trim().toLowerCase()
+    );
+
+    if (emailExists) {
+        return res.status(409).json({
+            status: "error",
+            message: "Email sudah digunakan"
+        });
+    }
+
+    // Mengamankan password sebelum disimpan menggunakan bcrypt
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Membuat objek akun baru
+    const newAccount = {
+        id: accounts.length > 0
+            ? Math.max(...accounts.map((account) => account.id)) + 1
+            : 1,
+        nama,
+        email: email.trim().toLowerCase(),
+        password: hashedPassword,
+        role: role || "user"
+    };
+
+    // Menambahkan akun baru ke dalam array
+    accounts.push(newAccount);
+
+    // Memisahkan password agar tidak dikirim dalam respons
+    const { password: hiddenPassword, ...accountData } = newAccount;
+
+    res.status(201).json({
+        status: "success",
+        message: "Akun berhasil dibuat",
+        data: accountData
     });
-  }
-
-  // Memeriksa apakah email sudah digunakan oleh akun lain
-  const emailExists = accounts.find((account) => account.email === email);
-
-  if (emailExists) {
-    return res.status(409).json({
-      status: "error",
-      message: "Email sudah digunakan",
-    });
-  }
-
-  // Membuat objek akun baru dengan ID yang mengikuti ID terbesar sebelumnya
-  const newAccount = {
-    id:
-      accounts.length > 0
-        ? Math.max(...accounts.map((account) => account.id)) + 1
-        : 1,
-    nama,
-    email,
-    password,
-    role,
-  };
-
-  accounts.push(newAccount);
-
-  const { password: hiddenPassword, ...accountData } = newAccount;
-
-  res.status(201).json({
-    status: "success",
-    message: "Akun berhasil dibuat",
-    data: accountData,
-  });
 };
