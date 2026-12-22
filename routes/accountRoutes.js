@@ -4,9 +4,9 @@ import {
   getAccounts,
   getAccountById,
   createAccount,
+  updateAccount,
+  deleteAccount,
 } from "../controllers/accountController.js";
-
-import { updateAccount, deleteAccount } from "../controllers/authController.js";
 
 const router = express.Router();
 
